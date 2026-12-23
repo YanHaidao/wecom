@@ -1,4 +1,4 @@
-import type { OpenClawConfig } from "openclaw/plugin-sdk";
+import type { OpenClawConfig } from "openclaw/plugin-sdk/core";
 
 import type { WecomRuntimeEnv } from "../../types/runtime-context.js";
 import type { ResolvedBotAccount } from "../../types/index.js";

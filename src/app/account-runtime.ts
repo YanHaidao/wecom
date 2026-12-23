@@ -1,5 +1,5 @@
-import type { OpenClawConfig, PluginRuntime } from "openclaw/plugin-sdk";
-import { formatErrorMessage } from "openclaw/plugin-sdk/infra-runtime";
+import type { OpenClawConfig, PluginRuntime } from "openclaw/plugin-sdk/core";
+import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 import type { ResolvedRuntimeAccount } from "../config/runtime-config.js";
 import { WecomAuditLog } from "../observability/audit-log.js";
 import { WecomStatusRegistry } from "../observability/status-registry.js";

@@ -32,12 +32,12 @@
   },
   "devDependencies": {
     "@types/node": "^25.2.0",
-    "openclaw": "^2026.3.23-2",
+    "openclaw": "^2026.12.17",
     "typescript": "^5.9.3",
     "vitest": "^2.1.8"
   },
   "peerDependencies": {
-    "openclaw": "^2026.3.23-2"
+    "openclaw": ">=2026.5.7 <2027.0.0"
   },
   "openclaw": {
     "extensions": [

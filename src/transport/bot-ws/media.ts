@@ -1,12 +1,41 @@
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { WeComMediaType, WsFrameHeaders, WSClient } from "@wecom/aibot-node-sdk";
 import {
-  assertLocalMediaAllowed,
   detectMime,
   fetchRemoteMedia,
+  isInboundPathAllowed,
+  normalizeInboundPathRoots,
 } from "openclaw/plugin-sdk/media-runtime";
+
+async function assertLocalMediaAllowed(
+  mediaPath: string,
+  mediaLocalRoots?: readonly string[],
+): Promise<void> {
+  const rawRoots = normalizeInboundPathRoots(mediaLocalRoots ?? []);
+  let candidate = path.resolve(mediaPath);
+  try {
+    candidate = await realpath(candidate);
+  } catch {
+    // keep the resolved path when the file does not exist yet
+  }
+  const roots: string[] = [];
+  for (const root of rawRoots) {
+    if (root.includes("*")) {
+      roots.push(root);
+      continue;
+    }
+    try {
+      roots.push(await realpath(root));
+    } catch {
+      roots.push(root);
+    }
+  }
+  if (!isInboundPathAllowed({ filePath: candidate, roots })) {
+    throw new Error(`Local media path is not allowed: ${mediaPath}`);
+  }
+}
 
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const VIDEO_MAX_BYTES = 10 * 1024 * 1024;

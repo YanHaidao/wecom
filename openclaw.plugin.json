@@ -1,6 +1,8 @@
 {
   "id": "wecom",
-  "channels": ["wecom"],
+  "channels": [
+    "wecom"
+  ],
   "channelConfigs": {
     "wecom": {
       "label": "WeCom (企业微信)",
@@ -20,6 +22,15 @@
     "type": "object",
     "additionalProperties": false,
     "properties": {}
+  },
+  "contracts": {
+    "tools": [
+      "wecom_doc",
+      "wecom_calendar",
+      "wecom_mcp"
+    ],
+    "conversationAccess": [
+      "read"
+    ]
   }
 }
-

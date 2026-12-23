@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "openclaw/plugin-sdk";
+import type { PluginRuntime } from "openclaw/plugin-sdk/core";
 import { clearWecomSourceAccount } from "../runtime/source-registry.js";
 import type { ReplyHandle } from "../types/index.js";
 import { WecomAccountRuntime } from "./account-runtime.js";

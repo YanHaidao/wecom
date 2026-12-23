@@ -5,7 +5,7 @@
  * 参考: openclaw-plugin-wecom/dynamic-agent.js
  */
 
-import type { OpenClawConfig } from "openclaw/plugin-sdk";
+import type { OpenClawConfig } from "openclaw/plugin-sdk/core";
 
 export interface DynamicAgentConfig {
     enabled: boolean;
@@ -152,18 +152,24 @@ export async function ensureDynamicAgentListed(agentId: string, runtime: any): P
     if (ensuredDynamicAgentIds.has(normalizedId)) return;
 
     const configRuntime = runtime?.config;
-    if (!configRuntime?.loadConfig || !configRuntime?.writeConfigFile) return;
+    if (!configRuntime?.current || !configRuntime?.mutateConfigFile) return;
 
     ensureDynamicAgentWriteQueue = ensureDynamicAgentWriteQueue
         .then(async () => {
             if (ensuredDynamicAgentIds.has(normalizedId)) return;
 
-            const latestConfig = configRuntime.loadConfig!();
+            const latestConfig = configRuntime.current({ clone: true });
             if (!latestConfig || typeof latestConfig !== "object") return;
 
             const changed = upsertAgentIdOnlyEntry(latestConfig as Record<string, unknown>, normalizedId);
             if (changed) {
-                await configRuntime.writeConfigFile!(latestConfig as unknown);
+                await configRuntime.mutateConfigFile({
+                    base: "runtime",
+                    afterWrite: { mode: "auto" },
+                    mutate: (draft: Record<string, unknown>) => {
+                        upsertAgentIdOnlyEntry(draft, normalizedId);
+                    },
+                });
             }
 
             ensuredDynamicAgentIds.add(normalizedId);

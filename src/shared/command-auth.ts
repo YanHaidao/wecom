@@ -1,4 +1,4 @@
-import type { OpenClawConfig, PluginRuntime } from "openclaw/plugin-sdk";
+import type { OpenClawConfig, PluginRuntime } from "openclaw/plugin-sdk/core";
 
 import type { WecomAgentConfig, WecomBotConfig } from "../types/index.js";
 import { isWecomSenderAllowed, normalizeWecomAllowFromEntry } from "../domain/policies.js";
@@ -38,7 +38,8 @@ export async function resolveWecomCommandAuthorization(params: {
   const senderAllowed = isWecomSenderAllowed(senderUserId, effectiveAllowFrom);
   const allowAllConfigured = effectiveAllowFrom.some((entry) => normalizeWecomAllowFromEntry(entry) === "*");
   const authorizerConfigured = allowAllConfigured || effectiveAllowFrom.length > 0;
-  const useAccessGroups = cfg.commands?.useAccessGroups !== false;
+  // OpenClaw >= 2026.12.17 retired commands.useAccessGroups; access-group enforcement is always on.
+  const useAccessGroups = true;
 
   const commandAuthorized = shouldComputeAuth
     ? core.channel.commands.resolveCommandAuthorizedFromAuthorizers({
@@ -82,6 +83,6 @@ export function buildWecomUnauthorizedCommandPrompt(params: {
     `管理员全放开：${policyCmd("open")}`,
     `管理员放行该用户：${policyCmd("allowlist")}`,
     `然后设置白名单：${allowCmd(JSON.stringify([user]))}`,
-    `如果仍被拦截：检查 commands.useAccessGroups/访问组`,
+    `如果仍被拦截：检查 accessGroups 访问组配置`,
   ].join("\n");
 }

@@ -4,9 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { uploadAndSendBotWsMedia } from "./media.js";
 
 vi.mock("openclaw/plugin-sdk/media-runtime", () => ({
-  assertLocalMediaAllowed: vi.fn(),
   detectMime: vi.fn(),
   fetchRemoteMedia: vi.fn(),
+  isInboundPathAllowed: vi.fn(() => true),
+  normalizeInboundPathRoots: vi.fn((roots: readonly string[] | undefined) => [...(roots ?? [])]),
 }));
 
 describe("uploadAndSendBotWsMedia", () => {

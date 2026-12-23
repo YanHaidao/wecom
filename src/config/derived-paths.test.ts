@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { OpenClawConfig, PluginRuntime } from "openclaw/plugin-sdk";
+import type { OpenClawConfig, PluginRuntime } from "openclaw/plugin-sdk/core";
 
 import { resolveDerivedPathSummary } from "./derived-paths.js";
 import {

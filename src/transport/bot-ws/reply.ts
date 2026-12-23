@@ -5,7 +5,7 @@ import {
   type EventMessage,
   type WSClient,
 } from "@wecom/aibot-node-sdk";
-import { formatErrorMessage } from "openclaw/plugin-sdk/infra-runtime";
+import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 import { resolveWecomMediaMaxBytes, resolveWecomMergedMediaLocalRoots } from "../../config/index.js";
 import { getWecomRuntime } from "../../runtime.js";
 import type { ReplyHandle, ReplyPayload } from "../../types/index.js";
@@ -249,7 +249,7 @@ export function createBotWsReplyHandle(params: {
 
       let finalText = outboundText;
       if (info.kind === "final" && mediaUrls.length > 0) {
-        const cfg = getWecomRuntime().config.loadConfig();
+        const cfg = getWecomRuntime().config.current({ clone: true });
         const mediaLocalRoots = resolveWecomMergedMediaLocalRoots({ cfg });
         const mediaMaxBytes = resolveWecomMediaMaxBytes(cfg, params.accountId);
         const mediaFailures: string[] = [];
