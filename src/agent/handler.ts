@@ -17,6 +17,7 @@ import {
 } from "../dynamic-agent.js";
 import { setPeerContext } from "../context-store.js";
 import { getWecomRuntime } from "../runtime.js";
+import { runDetachedWebhookWork } from "openclaw/plugin-sdk/webhook-request-guards";
 import { registerWecomSourceSnapshot } from "../runtime/source-registry.js";
 import {
   buildWecomUnauthorizedCommandPrompt,
@@ -399,21 +400,25 @@ async function handleMessageCallback(params: AgentWebhookParams): Promise<boolea
       return true;
     }
 
-    // 异步处理消息
-    processAgentMessage({
-      agent,
-      config,
-      core,
-      fromUser,
-      chatId,
-      msgType,
-      content,
-      msg,
-      log,
-      error,
-      auditSink,
-      touchTransportSession: params.touchTransportSession,
-    }).catch((err) => {
+    // 异步处理消息（必须脱离 HTTP 请求的 root work admission：
+    // 回调已 res.end("success")，请求级 admission 很快释放，
+    // 在已释放的上下文中继续跑会被 Gateway 判定为 subordinate work closed → GatewayDrainingError）
+    runDetachedWebhookWork(() =>
+      processAgentMessage({
+        agent,
+        config,
+        core,
+        fromUser,
+        chatId,
+        msgType,
+        content,
+        msg,
+        log,
+        error,
+        auditSink,
+        touchTransportSession: params.touchTransportSession,
+      }),
+    ).catch((err: unknown) => {
       error?.(`[wecom-agent] process failed: ${String(err)}`);
     });
 
