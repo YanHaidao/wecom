@@ -9,6 +9,7 @@ import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { OpenClawConfig, PluginRuntime } from "openclaw/plugin-sdk/core";
 import { getAgentScopedMediaLocalRoots } from "openclaw/plugin-sdk/media-runtime";
+import { runDetachedWebhookWork } from "openclaw/plugin-sdk/webhook-request-guards";
 import type { ResolvedAgentAccount } from "../types/index.js";
 import {
     extractMsgType,
@@ -293,19 +294,23 @@ async function handleMessageCallback(params: AgentWebhookParams): Promise<boolea
             return true;
         }
 
-        // 异步处理消息
-        processAgentMessage({
-            agent,
-            config,
-            core,
-            fromUser,
-            chatId,
-            msgType,
-            content,
-            msg,
-            log,
-            error,
-        }).catch((err) => {
+        // 异步处理消息（必须脱离 HTTP 请求的 root work admission：
+        // 回调已 res.end("success")，请求级 admission 很快释放，
+        // 在已释放的上下文中继续跑会被 Gateway 判定为 subordinate work closed → GatewayDrainingError）
+        runDetachedWebhookWork(() =>
+            processAgentMessage({
+                agent,
+                config,
+                core,
+                fromUser,
+                chatId,
+                msgType,
+                content,
+                msg,
+                log,
+                error,
+            }),
+        ).catch((err: unknown) => {
             error?.(`[wecom-agent] process failed: ${String(err)}`);
         });
 
